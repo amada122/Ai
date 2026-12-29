@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18"><meta name="description" content="Private offline AI coding studio">
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>CodeMind AI Studio</title>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">C</div><div><b>CodeMind <em>STUDIO</em></b><small>PRIVATE LOCAL AI</small></div></div>
+    <button class="new-chat" id="newChat">＋ <span>New conversation</span></button>
+    <div class="side-label">STUDIO</div>
+    <button class="side-link active" data-view="chat">◈ <span>AI Assistant</span></button>
+    <button class="side-link" data-view="workspace">⌘ <span>Code workspace</span></button>
+    <button class="side-link" data-view="snippets">▤ <span>Prompt library</span></button>
+    <button class="side-link" data-view="knowledge">⌕ <span>Offline handbook</span></button>
+    <div class="sidebar-bottom">
+      <div class="local-card"><span class="pulse"></span><div><b id="sideModelState">AI not loaded</b><small>Inference stays on-device</small></div></div>
+      <button class="side-link" id="settingsBtn">⚙ <span>Settings</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu" id="menuBtn">☰</button>
+      <div class="top-title"><b id="pageTitle">AI Assistant</b><span id="connectionLabel">Choose and load a local model</span></div>
+      <div class="top-actions"><span class="offline-pill"><i></i> ON-DEVICE</span><button class="icon-btn" id="exportBtn" title="Export chat">⇩</button></div>
+    </header>
+
+    <section class="model-panel" id="modelPanel">
+      <div class="model-intro"><div class="spark">✳</div><div><b>Load your local coding brain</b><p>Download once over Wi-Fi. The model can then generate answers offline.</p></div></div>
+      <div class="model-controls">
+        <label for="modelSelect">LOCAL MODEL</label>
+        <select id="modelSelect">
+          <option value="Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC">Qwen2.5-Coder 3B · Stronger · ~2.4 GB</option>
+          <option value="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-Coder 1.5B · Balanced · ~1.6 GB</option>
+          <option value="Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC">Qwen2.5-Coder 0.5B · Lightweight · ~945 MB</option>
+        </select>
+        <button class="primary-btn" id="loadModelBtn">Download & load</button>
+      </div>
+      <div class="progress-wrap hidden" id="progressWrap"><div class="progress-track"><div id="progressBar"></div></div><div class="progress-meta"><span id="progressText">Preparing…</span><span id="progressPct">0%</span></div></div>
+      <div class="hint" id="modelHint">Recommended for your 8 GB POCO Pad: start with 3B. If the browser runs out of memory, switch to 1.5B. Leave extra RAM free and keep the tablet cool.</div>
+    </section>
+
+    <section class="view active" id="view-chat">
+      <section class="chat-area" id="chatArea">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✳</div><div class="eyebrow">YOUR PRIVATE PROGRAMMING PARTNER</div>
+          <h1>Think it.<br><em>Build it.</em></h1>
+          <p>Generate projects, understand code, debug errors, and learn programming with a model running directly on your tablet.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Create a complete responsive HTML, CSS and JavaScript task manager. Give me the files separately."><span>⌁</span><b>Build a project</b><small>Create a multi-file web app</small></button>
+            <button class="suggestion" data-prompt="Teach me JavaScript async/await from beginner to advanced with examples and common mistakes."><span>◉</span><b>Learn deeply</b><small>Step-by-step coding lessons</small></button>
+            <button class="suggestion" data-prompt="Act as a senior code reviewer. Ask me to paste my code, then identify bugs, security issues, and improvements."><span>⌘</span><b>Review & debug</b><small>Find bugs and improve code</small></button>
+          </div>
+        </div>
+        <div class="messages hidden" id="messages"></div>
+      </section>
+      <footer class="composer-wrap">
+        <div class="mode-row"><label for="assistantMode">MODE</label><select id="assistantMode"><option value="general">General coding</option><option value="build">Project builder</option><option value="debug">Debugging</option><option value="tutor">Programming tutor</option><option value="review">Code reviewer</option></select><label class="attach-label"><input id="attachContext" type="checkbox" checked> Include open file</label></div>
+        <div class="composer"><textarea id="promptInput" rows="1" placeholder="Ask CodeMind to write, explain, plan, or debug…" disabled></textarea><button id="sendBtn" class="send-btn" disabled>↑</button></div>
+        <div class="composer-foot"><span id="statusText">Load a model to start · No cloud API</span><span>ENTER to send · SHIFT + ENTER for new line</span></div>
+      </footer>
+    </section>
+
+    <section class="view hidden" id="view-workspace">
+      <div class="workspace">
+        <div class="file-panel"><div class="panel-title">PROJECT FILES <button id="newFileBtn" class="tiny-btn">＋</button></div><div id="fileList" class="file-list"></div><div class="file-actions"><button id="importFileBtn">Import file</button><input type="file" id="fileInput" hidden multiple><button id="downloadFileBtn">Download file</button></div></div>
+        <div class="editor-panel"><div class="editor-toolbar"><span id="activeFileName">index.html</span><div><button id="saveFileBtn">Save</button><button id="copyFileBtn">Copy</button><button id="previewBtn">Preview</button></div></div><textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="// Select or create a file…"></textarea><div class="editor-status"><span id="editorLanguage">HTML</span><span id="saveStatus">Saved locally</span></div><iframe id="previewFrame" class="hidden" sandbox="allow-scripts"></iframe></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-snippets">
+      <div class="content-page"><div class="page-heading"><div class="eyebrow">QUICK START</div><h2>Prompt library</h2><p>Use ready-made prompts to get more consistent coding help.</p></div><div class="prompt-grid" id="promptGrid"></div></div>
+    </section>
+    <section class="view hidden" id="view-knowledge">
+      <div class="content-page"><div class="page-heading"><div class="eyebrow">LOCAL REFERENCE</div><h2>Offline handbook</h2><p>Small built-in reference notes. These are available without a model or internet.</p></div><div class="handbook" id="handbook"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal hidden" id="settingsModal"><div class="modal-card"><div class="modal-head"><b>Studio settings</b><button class="icon-btn" id="closeSettings">×</button></div>
+<label class="check-row"><input type="checkbox" id="autoScroll" checked> Auto-scroll answers</label>
+<label class="check-row"><input type="checkbox" id="keepHistory" checked> Save chat history on this device</label>
+<label class="check-row"><input type="checkbox" id="compactContext" checked> Keep recent context to reduce memory use</label>
+<p class="fine-print">Chats and project files stay in this browser's local storage. Browser storage may be cleared by Android when space is low.</p>
+<button class="danger-btn" id="clearDataBtn">Clear chat history</button></div></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
